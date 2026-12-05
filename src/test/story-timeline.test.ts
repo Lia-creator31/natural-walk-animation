@@ -34,7 +34,7 @@ describe("3D Garden Story Timeline", () => {
   });
 
   it("walks exactly 8 forward steps in Scene 1 then stops and faces each other in Scene 2", () => {
-    expect(WALK_STEPS).toBe(8);
+    expect(WALK_STEPS).toBe(4);
     const startWalk = evaluateCoupleState(0);
     const midWalk = evaluateCoupleState(WALK_END / 2);
     const endWalk = evaluateCoupleState(WALK_END);
@@ -92,7 +92,7 @@ describe("3D Garden Story Timeline", () => {
     const late = evaluateFootState(0.8);
     expect(early.lift).toBe(0);
     expect(late.lift).toBe(0);
-    expect(early.z + 0.2 * 3.1 / 8).toBeCloseTo(late.z + 0.8 * 3.1 / 8, 8);
+    expect(early.z + 0.2 * 1.6 / 4).toBeCloseTo(late.z + 0.8 * 1.6 / 4, 8);
   });
 
   it("alternates the moving foot while the other foot supports each person", () => {
@@ -104,20 +104,20 @@ describe("3D Garden Story Timeline", () => {
 
   it("alternates left and right feet for both front-facing newlyweds across all eight steps", () => {
     for (const person of [{ leftU: 0.18, rightU: 0.31 }, { leftU: 0.6, rightU: 0.7 }]) {
-      for (let step = 0; step < 8; step++) {
-        const t = (step + 0.5) * WALK_END / 8;
+      for (let step = 0; step < 4; step++) {
+        const t = (step + 0.5) * WALK_END / 4;
         const left = evaluateWalkingVertex(person.leftU, 0.01, t);
         const right = evaluateWalkingVertex(person.rightU, 0.01, t);
         const [planted, moving] = step % 2 === 0 ? [left, right] : [right, left];
         expect(planted.y).toBeCloseTo(0);
         expect(planted.x).toBeCloseTo(0);
-        expect(moving.y).toBeGreaterThan(0.1);
+        expect(moving.y).toBeGreaterThan(0.05);
       }
     }
   });
 
   it("keeps faces, hands and bouquet rigid while the legs move", () => {
-    const t = 0.5 * WALK_END / 8;
+    const t = 0.5 * WALK_END / 4;
     for (const [u, v] of [[0.25, 0.9], [0.45, 0.42], [0.9, 0.45], [0.7, 0.85]] as const) {
       expect(Math.abs(evaluateWalkingVertex(u, v, t).y)).toBeLessThan(0.03);
       expect(evaluateWalkingVertex(u, v, t).z).toBeCloseTo(0);

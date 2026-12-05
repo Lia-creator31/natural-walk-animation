@@ -8,15 +8,15 @@ export type StorySceneDef = {
 };
 
 export const STORY_DURATION = 18;
-export const WALK_STEPS = 8;
-export const WALK_END = 4.8;
+export const WALK_STEPS = 4;
+export const WALK_END = 3.2;
 
 export const STORY_SCENES: readonly StorySceneDef[] = [
   {
     id: 0,
     key: "walk",
-    label: "1. Berjalan 8 Langkah",
-    caption: "Pengantin berjalan 8 langkah menghadap ke depan menyusuri jalan taman mawar",
+    label: "1. Berjalan 4 Langkah",
+    caption: "Pengantin berjalan 4 langkah menghadap ke depan menyusuri jalan taman mawar",
     start: 0,
     end: WALK_END,
   },
@@ -24,7 +24,7 @@ export const STORY_SCENES: readonly StorySceneDef[] = [
     id: 1,
     key: "face",
     label: "2. Berhadapan",
-    caption: "Keduanya berhenti setelah 8 langkah lalu saling berhadapan di tengah taman",
+    caption: "Keduanya berhenti setelah 4 langkah lalu saling berhadapan di tengah taman",
     start: WALK_END,
     end: 6.8,
   },
@@ -97,11 +97,11 @@ export type CoupleTimelineState = {
   facingScaleY: number;
 };
 
-export const WALK_FOOT_LIFT = 0.16;
-export const WALK_BODY_RISE = 0.018;
-export const WALK_WEIGHT_SHIFT = 0.025;
-export const WALK_LEG_SWING = 0.045;
-const WALK_DISTANCE = 3.1;
+export const WALK_FOOT_LIFT = 0.07;
+export const WALK_BODY_RISE = 0.01;
+export const WALK_WEIGHT_SHIFT = 0.012;
+export const WALK_LEG_SWING = 0.015;
+export const WALK_DISTANCE = 1.6;
 const STRIDE_LENGTH = WALK_DISTANCE / WALK_STEPS;
 
 export function evaluateFootState(stepCount: number, opposite = false) {
@@ -110,7 +110,7 @@ export function evaluateFootState(stepCount: number, opposite = false) {
   const phase = cycle - Math.floor(cycle);
   const swing = clamp01((phase - 0.5) * 2);
   const contactZ = (Math.floor(cycle) * 2 - offset) * STRIDE_LENGTH;
-  const halt = 1 - smoothRange(stepCount, 7.5, 8);
+  const halt = 1 - smoothRange(stepCount, WALK_STEPS - 0.5, WALK_STEPS);
   return {
     // During stance this world-space contact does not slide with the pelvis.
     z: (contactZ + STRIDE_LENGTH * 2 * easeInOut(swing) - stepCount * STRIDE_LENGTH) * halt,
@@ -137,7 +137,7 @@ export function evaluateWalkingVertex(u: number, v: number, t: number) {
   const inLegs = smoothRange(u, layout.minU - 0.03, layout.minU) * (1 - smoothRange(u, layout.maxU, layout.maxU + 0.03));
   // Lower leg (and the hem above the bride's feet) rises fully; the thigh fades to the hip.
   const legWeight = (1 - smoothRange(v, layout.knee, layout.hip)) * inLegs;
-  const envelope = smoothRange(state.stepCount, 0, 0.5) * (1 - smoothRange(state.stepCount, 7.5, 8));
+  const envelope = smoothRange(state.stepCount, 0, 0.5) * (1 - smoothRange(state.stepCount, WALK_STEPS - 0.5, WALK_STEPS));
   const bodyRise = WALK_BODY_RISE * Math.pow(Math.sin(state.stepCount * Math.PI), 2) * envelope;
   // Hips shift over the supporting foot (left foot supports on even steps).
   const weightShift = -WALK_WEIGHT_SHIFT * Math.sin(state.stepCount * Math.PI) * envelope;
@@ -155,7 +155,7 @@ export function evaluateCoupleState(t: number): CoupleTimelineState {
   const stepCount = rawStepProgress * WALK_STEPS;
   // Monotonic forward travel with subtle push-off cadence on each of the 8 steps
   const walkProgress = rawStepProgress;
-  const walkZ = lerp(-3.1, 0, walkProgress);
+  const walkZ = lerp(-WALK_DISTANCE, 0, walkProgress);
 
   // Weight transfer is applied above the ankles in evaluateWalkingVertex,
   // so supporting feet stay planted instead of moving with a rigid card.
@@ -167,8 +167,8 @@ export function evaluateCoupleState(t: number): CoupleTimelineState {
   const pathSlopeY = 0;
 
   // Scene 2 (4.8 - 6.8s): stop cleanly after step 8, then gently pivot inward to face each other
-  const turnP = smoothRange(t, 4.88, 5.68);
-  const settleWave = Math.sin(smoothRange(t, 5.55, 6.25) * Math.PI) * 0.008;
+  const turnP = smoothRange(t, WALK_END + 0.08, WALK_END + 0.88);
+  const settleWave = Math.sin(smoothRange(t, WALK_END + 0.75, WALK_END + 1.45) * Math.PI) * 0.008;
 
   return {
     walkOpacity: 1 - turnP,

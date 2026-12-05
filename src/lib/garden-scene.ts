@@ -11,6 +11,8 @@ import {
 import {
   ANIMAL_SPECS,
   STORY_DURATION,
+  WALK_DISTANCE,
+  WALK_STEPS,
   STORY_SCENES,
   clamp01,
   easeInOut,
@@ -143,7 +145,7 @@ export function createGardenScene(container: HTMLElement, opts: GardenOptions = 
   const walkingPositions = walkingGeometry.getAttribute("position") as THREE.BufferAttribute;
   const walkingUvs = walkingGeometry.getAttribute("uv") as THREE.BufferAttribute;
   const restPositions = Float32Array.from(walkingPositions.array);
-  walkingCouple.holder.position.set(0, GROUND, -3.1);
+  walkingCouple.holder.position.set(0, GROUND, -WALK_DISTANCE);
   scene.add(walkingCouple.holder);
 
   const facingCouple = createCutoutCard(tex.coupleFacing, proc.shadow, ASPECT.coupleFacing, 3.52, 0.86);
@@ -484,7 +486,7 @@ export function createGardenScene(container: HTMLElement, opts: GardenOptions = 
     walkingCouple.holder.visible = coupleState.walkOpacity > 0.01;
     // The portrait background shows the path lower than its landscape crop.
     // Match that ground during the approach, converging on the unchanged stop.
-    const portraitGround = camera.aspect < 0.85 ? -0.65 * (1 - coupleState.stepCount / 8) : 0;
+    const portraitGround = camera.aspect < 0.85 ? -0.65 * (1 - coupleState.stepCount / WALK_STEPS) : 0;
     walkingCouple.holder.position.set(coupleState.walkX, GROUND + portraitGround + coupleState.walkYOffset, coupleState.walkZ);
     walkingCouple.mesh.scale.set(coupleState.walkScaleX, coupleState.walkScaleY, 1);
     walkingCouple.mesh.rotation.z = 0;
